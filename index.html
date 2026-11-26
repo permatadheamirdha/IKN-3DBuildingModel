@@ -139,17 +139,29 @@
   #dock .sep { width:1px; height:26px; background:var(--stroke); margin:0 4px; }
   #dock .sun { display:flex; align-items:center; gap:10px; padding:0 12px; font-size:12.5px; font-weight:700; }
   #dock .sun input { width:130px; }
-  #dock .sun output { min-width:78px; font-variant-numeric:tabular-nums; }
   #dock .sun svg { color:#f59e0b; transition:color .3s; }
-  #dock .sun .phase { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; background:#fef3c7; color:#92400e; min-width:58px; text-align:center; transition:.3s; }
   #dock .sun[data-phase=senja] svg { color:#f97316; }
-  #dock .sun[data-phase=senja] .phase { background:#ffedd5; color:#9a3412; }
   #dock .sun[data-phase=malam] svg { color:#6366f1; }
-  #dock .sun[data-phase=malam] .phase { background:#e0e7ff; color:#3730a3; }
+  #dock .clock { display:flex; align-items:center; gap:9px; padding:0 10px; }
+  #dock .clock b { font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; min-width:64px; }
+  #dock .clock .tz { font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.04em; }
+  #dock .clock b { text-align:right; }
+  @keyframes pulse-r { 50% { box-shadow:0 0 0 6px rgba(239,68,68,0); } }
   #dock .now .live { width:8px; height:8px; border-radius:50%; background:#94a3b8; flex:none; }
   #dock .now[aria-pressed=true] { background:#dcfce7; color:#166534; }
   #dock .now[aria-pressed=true] .live { background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.25); animation:pulse-g 1.8s infinite; }
   @keyframes pulse-g { 50% { box-shadow:0 0 0 6px rgba(34,197,94,0); } }
+  #dock .now span:not(.live) { letter-spacing:.08em; font-weight:800; }
+
+  /* Penyelarasan: semua elemen dock setinggi sama dan rata tengah */
+  #dock { gap:6px; padding:6px 8px; }
+  #dock > .d, #dock > .clock, #dock > .sun { height:40px; display:inline-flex; align-items:center; gap:8px; margin:0; line-height:1; box-sizing:border-box; }
+  #dock > .d { padding:0 14px; }
+  #dock > .clock, #dock > .sun { padding:0 10px; }
+  #dock > .sep { align-self:center; height:22px; margin:0 2px; }
+  #dock svg.i, #dock .live { display:block; }
+  #dock .sun input[type=range] { margin:0; display:block; }
+  #dock .clock b { display:block; line-height:1; }
   @media (max-width:820px) { #dock .now span:not(.live) { display:inline; } }
 
   /* ---------- Tooltip hover ---------- */
@@ -203,7 +215,9 @@
     #info { top:12px; left:12px; right:12px; width:auto; max-height:48%; }
     #nav { top:auto; bottom:90px; right:12px; }
     #dock { bottom:16px; max-width:calc(100% - 24px); overflow-x:auto; }
-    #dock .d span, #dock .sun output { display:none; }
+    #dock .d span:not(.live) { display:none; }
+    #dock .now span:not(.live) { display:inline; }
+    #dock .clock b { min-width:0; font-size:12.5px; }
     #dock .sun input { width:90px; }
     #status { display:none; }
   }
@@ -322,12 +336,11 @@
   <button class="d" type="button" id="btnTop" title="Tampak atas"><svg class="i"><use href="#i-top"/></svg><span>Tampak Atas</span></button>
   <button class="d" type="button" id="btnOrbit" aria-pressed="false" title="Orbit 360°"><svg class="i"><use href="#i-orbit"/></svg><span>Orbit 360°</span></button>
   <span class="sep"></span>
-  <label class="sun" for="sunTime" title="Waktu simulasi pencahayaan"><svg class="i" id="sunIcon"><use href="#i-sun"/></svg>
-    <input type="range" id="sunTime" min="0" max="23.75" step="0.25" value="10" aria-label="Waktu simulasi pencahayaan (WITA)">
-    <output id="sunV">10.00 WITA</output>
-    <span class="phase" id="sunPhase">Siang</span>
+  <label class="sun" for="sunTime" title="Atur waktu pencahayaan"><svg class="i" id="sunIcon"><use href="#i-sun"/></svg>
+    <input type="range" id="sunTime" min="0" max="23.75" step="0.25" value="10" aria-label="Waktu pencahayaan (WITA)">
   </label>
-  <button class="d now" type="button" id="btnNow" aria-pressed="true" title="Gunakan waktu saat ini (real time)"><span class="live"></span><span>Sekarang</span></button>
+  <div class="clock" aria-live="off"><b id="clockV">--.--.--</b><span class="tz">WITA</span></div>
+  <button class="d now" type="button" id="btnNow" aria-pressed="true" title="Kembali ke waktu saat ini (real time)"><span class="live"></span><span>LIVE</span></button>
 </div>
 
 <div id="tip" class="glass" role="presentation"></div>
@@ -367,7 +380,7 @@ const ll = (lat, lon) => `${fmt(Math.abs(lat), 6)}° ${lat < 0 ? "LS" : "LU"}, $
 let viewer, buildings = null, edges = null, records = [], highlight = null, field = null;
 let hovered = null, homeSphere = null, orbitOff = null;
 const LOKASI = { lat: -0.975, lon: 116.70 };   // titik acuan kawasan IKN untuk posisi matahari
-let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null;
+let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null, lastMinute = -1;
 
 /* ---------- Inisialisasi ---------- */
 (async function init() {
@@ -411,6 +424,7 @@ let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null;
 
   bindUI();
   goLive();                                    // pertama kali dibuka: gunakan waktu nyata (WITA)
+  startClock();                                // jam real time berdetak setiap detik
   bindMap();
   try {
     const res = await fetch(CONFIG.GEOJSON_URL);
@@ -441,21 +455,42 @@ function solarElevation(date) {
 // Waktu saat ini dalam WITA (UTC+8), terlepas dari zona waktu perangkat pengguna
 function nowWITA() {
   const w = new Date(Date.now() + 8 * 3600e3);
-  return { ymd: [w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate()], hour: w.getUTCHours() + w.getUTCMinutes() / 60 };
+  return { ymd: [w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate()],
+           hour: w.getUTCHours() + w.getUTCMinutes() / 60,
+           hms: [w.getUTCHours(), w.getUTCMinutes(), w.getUTCSeconds()] };
 }
 
-// Mode waktu nyata: mengikuti jam saat ini dan diperbarui setiap menit
-function goLive() {
-  live = true;
-  $("btnNow").setAttribute("aria-pressed", "true");
-  const tick = () => { if (!live) return; const n = nowWITA(); $("sunTime").value = n.hour; setSun(n.hour); };
+// Jam real time — berdetak setiap detik, selalu berjalan
+function startClock() {
+  const tick = () => {
+    const n = nowWITA();
+    // Mode LIVE: tampilkan jam real time (berdetak setiap detik)
+    if (live) $("clockV").textContent = n.hms.map(v => String(v).padStart(2, "0")).join(".");
+    // Saat mode "Sekarang" aktif, waktu simulasi ikut bertambah setiap pergantian menit
+    if (live && n.hms[1] !== lastMinute) {
+      lastMinute = n.hms[1];
+      $("sunTime").value = n.hour;
+      setSun(n.hour);
+    }
+  };
   tick();
   clearInterval(liveTimer);
-  liveTimer = setInterval(tick, 60e3);
+  liveTimer = setInterval(tick, 1000);
 }
+
+// Mode waktu nyata: waktu simulasi mengikuti jam sekarang
+function goLive() {
+  live = true;
+  lastMinute = -1;                       // paksa sinkron segera
+  $("btnNow").setAttribute("aria-pressed", "true");
+  const n = nowWITA();
+  $("sunTime").value = n.hour;
+  setSun(n.hour);
+  $("clockV").textContent = n.hms.map(v => String(v).padStart(2, "0")).join(".");
+}
+// Mode atur manual: waktu simulasi tetap, jam real time tetap berjalan
 function stopLive() {
   live = false;
-  clearInterval(liveTimer);
   $("btnNow").setAttribute("aria-pressed", "false");
 }
 
@@ -464,14 +499,14 @@ function setSun(hour) {
   const tm = Math.round(hour * 60), hh = Math.floor(tm / 60) % 24, mm = tm % 60;
   const date = new Date(Date.UTC(y, m, d, hh - 8, mm));            // WITA = UTC+8
   viewer.clock.currentTime = Cesium.JulianDate.fromDate(date);
-  $("sunV").textContent = `${String(hh).padStart(2, "0")}.${String(mm).padStart(2, "0")} WITA`;
+  const hhmm = `${String(hh).padStart(2, "0")}.${String(mm).padStart(2, "0")} WITA`;
+  $("sunTime").setAttribute("aria-valuetext", hhmm);
+  // Mode atur manual: tampilkan waktu hasil pengaturan slider
+  if (!live) $("clockV").textContent = `${String(hh).padStart(2, "0")}.${String(mm).padStart(2, "0")}.00`;
 
   sunElev = solarElevation(date);
   const phase = sunElev > 6 ? "siang" : sunElev > -6 ? "senja" : "malam";
-  const label = { siang: hour < 11 ? "Pagi" : hour < 15 ? "Siang" : "Sore", senja: hour < 12 ? "Fajar" : "Senja", malam: "Malam" }[phase];
-  const box = $("sunPhase").parentElement;
-  box.dataset.phase = phase;
-  $("sunPhase").textContent = label;
+  $("sunTime").closest(".sun").dataset.phase = phase;
   $("sunIcon").firstElementChild.setAttribute("href", phase === "siang" ? "#i-sun" : phase === "senja" ? "#i-dusk" : "#i-moon");
   applyLighting();
 }
