@@ -31,7 +31,7 @@
 
   /* ---------- Panel utama ---------- */
   #panel {
-    position:absolute; top:16px; left:16px; bottom:16px; width:392px; z-index:10; border-radius:var(--radius);
+    position:absolute; top:16px; left:16px; width:392px; max-height:calc(100% - 32px); z-index:10; border-radius:var(--radius);
     display:flex; flex-direction:column; overflow:hidden; transition:transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s;
   }
   #panel.collapsed { transform:translateX(calc(-100% - 30px)); opacity:0; pointer-events:none; }
@@ -41,21 +41,24 @@
   .kicker { display:inline-flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--c1); }
   .kicker .dot { width:6px; height:6px; border-radius:50%; background:var(--c1); box-shadow:0 0 0 4px rgba(14,165,233,.2); animation:pulse 2s infinite; }
   @keyframes pulse { 50% { box-shadow:0 0 0 7px rgba(14,165,233,0); } }
-  .hero h1 { margin:10px 0 10px; font-size:21px; line-height:1.25; font-weight:800; letter-spacing:-.01em; }
+  .hero h1 { margin:0 40px 8px 0; font-size:20px; line-height:1.25; font-weight:800; letter-spacing:-.01em; }
   .hero h1 span { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .hero p { margin:0; font-size:12.5px; line-height:1.65; color:var(--muted); text-align:justify; }
   .hero .icon-btn { position:absolute; top:14px; right:14px; }
+  .hero { padding:18px 20px 14px; }
 
-  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:14px 18px 0; padding:4px; border-radius:12px; background:var(--glass2); }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 18px 0; padding:4px; border-radius:12px; background:var(--glass2); }
   .tabs button { border:0; background:transparent; padding:9px; border-radius:9px; cursor:pointer; font-size:12.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:7px; transition:.2s; }
   .tabs button svg.i { width:15px; height:15px; }
   .tabs button[aria-selected=true] { background:#fff; color:var(--c2); box-shadow:0 1px 4px rgba(30,58,110,.14); }
-  .body { overflow:auto; padding:6px 18px 18px; flex:1; scrollbar-width:thin; scrollbar-color:rgba(15,23,42,.15) transparent; }
+  .body { overflow:auto; padding:6px 18px 16px; flex:0 1 auto; min-height:0; scrollbar-width:thin; scrollbar-color:rgba(15,23,42,.15) transparent; }
   [role=tabpanel][hidden] { display:none; }
   .tabpanel { animation:fade .3s ease; }
   @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 
-  .card { background:var(--card); border:1px solid var(--stroke); box-shadow:inset 0 1px 0 rgba(255,255,255,.8); border-radius:14px; padding:14px; margin-top:12px; }
+  .card { background:var(--card); border:1px solid var(--stroke); box-shadow:inset 0 1px 0 rgba(255,255,255,.8); border-radius:14px; padding:12px 14px; margin-top:10px; }
+  .card.tight { padding:6px; }
+  .card.tight .select select { border-color:transparent; }
   .card h2 { margin:0 0 10px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700; display:flex; align-items:center; gap:8px; }
   .card h2 .r { margin-left:auto; text-transform:none; letter-spacing:0; }
 
@@ -81,9 +84,27 @@
   .seg2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:11px; background:var(--glass2); margin:2px 0 8px; }
   .seg2 button { border:0; background:transparent; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); transition:.2s; text-align:center; }
   .sublabel { font-size:11px; font-weight:700; color:var(--muted); margin:10px 0 6px; letter-spacing:.04em; }
-  .seg2.off, .switch:has(#chkTrackpad:not(:checked)) + .sublabel { opacity:.45; }
   .seg2 button[aria-pressed=true] { background:#fff; color:var(--c2); box-shadow:0 1px 4px rgba(30,58,110,.14); }
-  .seg2.off { opacity:.45; pointer-events:none; }
+  /* Pengaturan tampilan ringkas */
+  .sw-row { display:flex; flex-direction:column; gap:2px; }
+  .sw-row .switch { font-size:12.5px; padding:4px 0; gap:9px; }
+  .cm-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .cm-row .sublabel { margin:0; flex:none; }
+  .cm-row .seg2 { flex:1; margin:0; }
+  .seg2 button i { font-style:italic; }
+
+  /* Slider rentang dua ujung (min–maks dalam satu jalur) */
+  .dual { position:relative; height:20px; }
+  .dual-track { position:absolute; left:0; right:0; top:7px; height:6px; border-radius:999px; background:#dfe6ef; }
+  .dual-track i { position:absolute; top:0; bottom:0; border-radius:inherit; background:var(--grad); }
+  .dual input[type=range] { position:absolute; left:0; right:0; top:7px; width:100%; height:6px; margin:0; background:none; pointer-events:none; }
+  .dual input[type=range]::-webkit-slider-thumb { pointer-events:auto; cursor:grab; }
+  .dual input[type=range]::-moz-range-thumb { pointer-events:auto; cursor:grab; }
+  .dual input[type=range]::-moz-range-track { background:none; }
+
+  /* Slider tunggal dengan garis isi (dari kiri sampai pegangan) */
+  input[type=range].filled { background:linear-gradient(135deg, var(--c1), var(--c2)) 0 0 / var(--pct, 100%) 100% no-repeat, #dfe6ef; }
+
   kbd { font:inherit; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:5px; background:#fff; border:1px solid var(--stroke); box-shadow:0 1px 0 rgba(15,23,42,.12); }
   .field { margin:8px 0 4px; }
   .field label { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:8px; font-weight:500; }
@@ -93,16 +114,16 @@
   input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:#fff; border:4px solid var(--c1); }
 
   /* Histogram kelas */
-  .hist { display:flex; flex-direction:column; gap:6px; }
-  .hist button { display:grid; grid-template-columns:14px 1fr auto; grid-template-rows:auto auto; column-gap:10px; row-gap:6px; align-items:center;
-                 width:100%; padding:9px 10px; border-radius:11px; border:1px solid transparent; background:transparent; cursor:pointer; text-align:left; transition:.2s; }
+  .hist { display:flex; flex-direction:column; gap:2px; }
+  .hist button { display:grid; grid-template-columns:12px 132px 1fr 24px; column-gap:10px; align-items:center;
+                 width:100%; padding:6px 8px; border-radius:9px; border:1px solid transparent; background:transparent; cursor:pointer; text-align:left; transition:.2s; }
   .hist button:hover { background:var(--glass2); border-color:var(--stroke); }
   .hist button[aria-pressed=false] { opacity:.38; }
-  .hist .sw { width:14px; height:14px; border-radius:5px; grid-row:span 2; align-self:start; margin-top:1px; }
-  .hist .nm { font-size:13px; font-weight:600; }
-  .hist .nm small { color:var(--muted); font-weight:500; margin-left:4px; }
-  .hist .ct { font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
-  .hist .bar { grid-column:2 / span 2; height:5px; border-radius:999px; background:#edf1f6; overflow:hidden; }
+  .hist .sw { width:12px; height:12px; border-radius:4px; }
+  .hist .nm { font-size:12.5px; font-weight:600; white-space:nowrap; }
+  .hist .nm small { color:var(--muted); font-weight:500; margin-left:4px; font-size:11px; }
+  .hist .ct { font-size:12.5px; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; }
+  .hist .bar { height:6px; border-radius:999px; background:#edf1f6; overflow:hidden; }
   .hist .bar i { display:block; height:100%; border-radius:inherit; transition:width .5s cubic-bezier(.2,.8,.2,1); }
 
   /* Statistik */
@@ -225,7 +246,7 @@
   .cesium-widget-credits { font-size:10px; }
 
   @media (max-width:820px) {
-    #panel { top:auto; left:0; right:0; bottom:0; width:100%; height:62%; border-radius:22px 22px 0 0; }
+    #panel { top:auto; left:0; right:0; bottom:0; width:100%; max-height:62%; border-radius:22px 22px 0 0; }
     #panel.collapsed { transform:translateY(calc(100% + 20px)); }
     #info { top:12px; left:12px; right:12px; width:auto; max-height:48%; }
     #nav { top:auto; bottom:90px; right:12px; }
@@ -235,6 +256,27 @@
     #dock .clock b { min-width:0; font-size:12.5px; }
     #dock .sun input { width:90px; }
     #status { display:none; }
+  }
+  /* Layar pendek (mis. laptop 768 px): padatkan agar panel tidak perlu di-scroll */
+  @media (min-width:821px) and (max-height:820px) {
+    .hero { padding:14px 18px 12px; }
+    .hero h1 { font-size:17.5px; margin-bottom:6px; }
+    .hero p { font-size:11.5px; line-height:1.5; }
+    .tabs { margin-top:10px; }
+    .tabs button { padding:7px; }
+    .body { padding:2px 16px 12px; }
+    .card { padding:10px 12px; margin-top:8px; }
+    .card.tight { padding:4px; }
+    .card h2 { margin-bottom:6px; }
+    .select select { padding:9px 36px 9px 38px; }
+    .hist button { padding:4px 8px; }
+    .field { margin:6px 0 2px; }
+    .field label { margin-bottom:5px; }
+  }
+  @media (min-width:821px) and (max-height:700px) {
+    .hero p { font-size:11px; line-height:1.45; }
+    .hist { gap:0; }
+    .hist button { padding:3px 8px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
@@ -265,7 +307,6 @@
 
 <aside id="panel" class="glass" aria-label="Panel informasi">
   <div class="hero">
-    <span class="kicker"><span class="dot"></span>Sistem Informasi Geospasial Terintegrasi</span>
     <h1>Building Inventory and 3D Modeling di <span>Ibu Kota Nusantara (IKN)</span></h1>
     <p>Pengembangan sistem informasi geospasial terintegrasi berbasis UAV Orthophoto dan Point Cloud untuk mendukung inventarisasi bangunan melalui identifikasi tapak bangunan (<i>building footprint</i>), estimasi ketinggian bangunan, serta pembentukan model tiga dimensi (3D) sebagai dasar pengelolaan dan analisis spasial kawasan.</p>
     <button class="icon-btn" id="closePanel" aria-label="Sembunyikan panel" title="Sembunyikan panel"><svg class="i"><use href="#i-left"/></svg></button>
@@ -279,8 +320,8 @@
   <div class="body">
     <!-- Tab Eksplorasi -->
     <div role="tabpanel" id="pane-a" aria-labelledby="tab-a" class="tabpanel">
-      <div class="card">
-        <h2><label for="pickBld">Pilih Bangunan</label></h2>
+      <div class="card tight">
+        <label for="pickBld" class="sr">Pilih bangunan</label>
         <div class="select">
           <svg class="i"><use href="#i-bld"/></svg>
           <select id="pickBld">
@@ -292,27 +333,32 @@
       <div class="card">
         <h2>Klasifikasi Ketinggian <span class="r"><button class="link" id="resetFilter" type="button">Atur ulang</button></span></h2>
         <div class="hist" id="hist"></div>
-        <div class="field" style="margin-top:14px">
+        <div class="field">
           <label for="hMin">Rentang ketinggian <output id="hRange">0 – 100 m</output></label>
-          <input type="range" id="hMin" min="0" max="100" step="0.5" value="0" aria-label="Batas ketinggian minimum">
-          <div style="height:12px"></div>
-          <input type="range" id="hMax" min="0" max="100" step="0.5" value="100" aria-label="Batas ketinggian maksimum">
+          <div class="dual" id="dual">
+            <div class="dual-track"><i id="dualFill"></i></div>
+            <input type="range" id="hMin" min="0" max="100" step="0.5" value="0" aria-label="Batas ketinggian minimum">
+            <input type="range" id="hMax" min="0" max="100" step="0.5" value="100" aria-label="Batas ketinggian maksimum">
+          </div>
         </div>
-        <div class="field" style="margin-top:14px">
+        <div class="field">
           <label for="alpha">Opasitas model <output id="alphaV">100%</output></label>
-          <input type="range" id="alpha" min="0.2" max="1" step="0.05" value="1">
+          <input type="range" id="alpha" class="filled" min="0.2" max="1" step="0.05" value="1">
         </div>
       </div>
 
       <div class="card">
         <h2>Pengaturan Tampilan</h2>
-        <label class="switch"><input type="checkbox" id="chkBld" checked>Model Bangunan 3D</label>
-        <label class="switch"><input type="checkbox" id="chkShadow" checked>Simulasi Bayangan Matahari</label>
-        <label class="switch"><input type="checkbox" id="chkTrackpad" checked>Navigasi Kamera 3D</label>
-        <p class="sublabel" id="cmLabel"><i>Camera movement</i></p>
-        <div class="seg2" role="group" aria-labelledby="cmLabel">
-          <button type="button" data-tp="rotate" aria-pressed="true" title="Geser dua jari: kiri–kanan memutar (orbit), atas–bawah memiringkan (tilt)">Orbit &amp; Tilt</button>
-          <button type="button" data-tp="pan" aria-pressed="false" title="Geser dua jari: menggeser peta (pan)">Pan</button>
+        <div class="sw-row">
+          <label class="switch"><input type="checkbox" id="chkBld" checked>Model Bangunan 3D</label>
+          <label class="switch"><input type="checkbox" id="chkShadow" checked>Bayangan Matahari</label>
+        </div>
+        <div class="cm-row">
+          <span class="sublabel" id="cmLabel"><i>Movement</i></span>
+          <div class="seg2" role="group" aria-labelledby="cmLabel">
+            <button type="button" data-tp="rotate" aria-pressed="true" title="Geser dua jari: kiri–kanan memutar (orbit), atas–bawah memiringkan (tilt)"><i>Orbit &amp; Tilt</i></button>
+            <button type="button" data-tp="pan" aria-pressed="false" title="Geser dua jari: menggeser peta (pan)"><i>Pan</i></button>
+          </div>
         </div>
       </div>
     </div>
@@ -667,6 +713,9 @@ async function loadBuildings(geojson) {
 function applyFilter() {
   const lo = parseFloat($("hMin").value), hi = parseFloat($("hMax").value);
   $("hRange").textContent = `${fmt(lo, 1)} – ${fmt(hi, 1)} m`;
+  const mx = +$("hMax").max || 1;
+  $("dualFill").style.left = (lo / mx * 100) + "%";
+  $("dualFill").style.right = (100 - hi / mx * 100) + "%";
   const on = $("chkBld").checked;
   const inRange = [], vis = [];
   for (const r of records) {
@@ -711,8 +760,8 @@ function updateStats(vis, inRange) {
       <button type="button" data-cls="${i}" aria-pressed="true" title="Tampilkan/sembunyikan kelas ${c.name}">
         <span class="sw" style="background:${c.color}"></span>
         <span class="nm">${c.name}<small>${c.label}</small></span>
-        <span class="ct">0</span>
         <span class="bar"><i style="width:0;background:${c.color}"></i></span>
+        <span class="ct">0</span>
       </button>`).join("");
     $("hist").querySelectorAll("button").forEach(b => b.onclick = () => {
       const i = +b.dataset.cls; classOn[i] = !classOn[i]; applyFilter();
@@ -897,11 +946,11 @@ function bindMap() {
     } else tip.classList.remove("show");
   }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
+  // Klik bangunan: langsung zoom ke bangunan tersebut dan tampilkan atributnya
   h.setInputAction(c => {
     const r = pickRecord(c.position);
-    if (r) showInfo(r); else closeInfo();
+    if (r) focusBuilding(r); else closeInfo();
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
-  h.setInputAction(c => { const r = pickRecord(c.position); if (r) focusBuilding(r); }, Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
   // Hentikan orbit saat pengguna berinteraksi
   for (const t of [Cesium.ScreenSpaceEventType.LEFT_DOWN, Cesium.ScreenSpaceEventType.RIGHT_DOWN, Cesium.ScreenSpaceEventType.MIDDLE_DOWN, Cesium.ScreenSpaceEventType.WHEEL])
@@ -1019,7 +1068,9 @@ function bindUI() {
   $("hMin").oninput = () => { if (+$("hMin").value > +$("hMax").value) $("hMax").value = $("hMin").value; applyFilter(); };
   $("hMax").oninput = () => { if (+$("hMax").value < +$("hMin").value) $("hMin").value = $("hMax").value; applyFilter(); };
   $("resetFilter").onclick = () => { $("hMin").value = 0; $("hMax").value = $("hMax").max; classOn.fill(true); applyFilter(); };
-  $("alpha").oninput = e => { $("alphaV").textContent = Math.round(e.target.value * 100) + "%"; records.forEach(paint); };
+  const fillRange = el => el.style.setProperty("--pct", ((el.value - el.min) / (el.max - el.min) * 100) + "%");
+  fillRange($("alpha"));
+  $("alpha").oninput = e => { fillRange(e.target); $("alphaV").textContent = Math.round(e.target.value * 100) + "%"; records.forEach(paint); };
   $("sunTime").oninput = e => { stopLive(); setSun(+e.target.value / 60); };
   $("btnNow").onclick = () => live ? stopLive() : goLive();
 
@@ -1053,10 +1104,6 @@ function bindUI() {
     document.querySelectorAll("[data-tp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tp === m));
   };
   document.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => setTpMode(b.dataset.tp));
-  $("chkTrackpad").onchange = e => {
-    trackpadOn = e.target.checked;
-    document.querySelector(".seg2").classList.toggle("off", !trackpadOn);
-  };
   $("compass").onclick = () => {
     stopOrbit();
     const c = viewer.camera;
