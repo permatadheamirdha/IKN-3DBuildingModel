@@ -146,6 +146,11 @@
   #dock .sun[data-phase=senja] .phase { background:#ffedd5; color:#9a3412; }
   #dock .sun[data-phase=malam] svg { color:#6366f1; }
   #dock .sun[data-phase=malam] .phase { background:#e0e7ff; color:#3730a3; }
+  #dock .now .live { width:8px; height:8px; border-radius:50%; background:#94a3b8; flex:none; }
+  #dock .now[aria-pressed=true] { background:#dcfce7; color:#166534; }
+  #dock .now[aria-pressed=true] .live { background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.25); animation:pulse-g 1.8s infinite; }
+  @keyframes pulse-g { 50% { box-shadow:0 0 0 6px rgba(34,197,94,0); } }
+  @media (max-width:820px) { #dock .now span:not(.live) { display:inline; } }
 
   /* ---------- Tooltip hover ---------- */
   #tip { position:absolute; z-index:15; pointer-events:none; padding:9px 12px; border-radius:12px; font-size:12.5px; transform:translate(14px, 14px); white-space:nowrap; opacity:0; transition:opacity .12s; }
@@ -322,6 +327,7 @@
     <output id="sunV">10.00 WITA</output>
     <span class="phase" id="sunPhase">Siang</span>
   </label>
+  <button class="d now" type="button" id="btnNow" aria-pressed="true" title="Gunakan waktu saat ini (real time)"><span class="live"></span><span>Sekarang</span></button>
 </div>
 
 <div id="tip" class="glass" role="presentation"></div>
@@ -337,7 +343,7 @@ const CONFIG = {
   TERRAIN_ASSET_ID: null,        // Asset ID DTM di ion (Raster Terrain), opsional
   USE_WORLD_TERRAIN: false,      // true = pakai Cesium World Terrain (butuh token)
   TINGGI_PER_LANTAI: 4,          // Asumsi tinggi per lantai (m) untuk estimasi jumlah lantai
-  TANGGAL_BAYANGAN: [2026, 5, 21] // Tanggal simulasi bayangan [tahun, bulan(0–11), hari]
+  TANGGAL_BAYANGAN: null          // null = tanggal hari ini (WITA); atau isi [tahun, bulan(0–11), hari]
 };
 /* ======================================================================= */
 
@@ -361,7 +367,7 @@ const ll = (lat, lon) => `${fmt(Math.abs(lat), 6)}° ${lat < 0 ? "LS" : "LU"}, $
 let viewer, buildings = null, edges = null, records = [], highlight = null, field = null;
 let hovered = null, homeSphere = null, orbitOff = null;
 const LOKASI = { lat: -0.975, lon: 116.70 };   // titik acuan kawasan IKN untuk posisi matahari
-let sunLight, moonLight, sunElev = 45;
+let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null;
 
 /* ---------- Inisialisasi ---------- */
 (async function init() {
@@ -402,9 +408,9 @@ let sunLight, moonLight, sunElev = 45;
   scene.globe.dynamicAtmosphereLightingFromSun = true;
   scene.globe.lightingFadeOutDistance = 1e9;   // efek siang/malam tetap terlihat saat diperbesar
   scene.globe.lightingFadeInDistance = 2e9;
-  setSun(10);
 
   bindUI();
+  goLive();                                    // pertama kali dibuka: gunakan waktu nyata (WITA)
   bindMap();
   try {
     const res = await fetch(CONFIG.GEOJSON_URL);
@@ -432,9 +438,30 @@ function solarElevation(date) {
   return Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha)) / rad;
 }
 
+// Waktu saat ini dalam WITA (UTC+8), terlepas dari zona waktu perangkat pengguna
+function nowWITA() {
+  const w = new Date(Date.now() + 8 * 3600e3);
+  return { ymd: [w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate()], hour: w.getUTCHours() + w.getUTCMinutes() / 60 };
+}
+
+// Mode waktu nyata: mengikuti jam saat ini dan diperbarui setiap menit
+function goLive() {
+  live = true;
+  $("btnNow").setAttribute("aria-pressed", "true");
+  const tick = () => { if (!live) return; const n = nowWITA(); $("sunTime").value = n.hour; setSun(n.hour); };
+  tick();
+  clearInterval(liveTimer);
+  liveTimer = setInterval(tick, 60e3);
+}
+function stopLive() {
+  live = false;
+  clearInterval(liveTimer);
+  $("btnNow").setAttribute("aria-pressed", "false");
+}
+
 function setSun(hour) {
-  const [y, m, d] = CONFIG.TANGGAL_BAYANGAN;
-  const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
+  const [y, m, d] = CONFIG.TANGGAL_BAYANGAN || nowWITA().ymd;
+  const tm = Math.round(hour * 60), hh = Math.floor(tm / 60) % 24, mm = tm % 60;
   const date = new Date(Date.UTC(y, m, d, hh - 8, mm));            // WITA = UTC+8
   viewer.clock.currentTime = Cesium.JulianDate.fromDate(date);
   $("sunV").textContent = `${String(hh).padStart(2, "0")}.${String(mm).padStart(2, "0")} WITA`;
@@ -798,7 +825,8 @@ function bindUI() {
   $("hMax").oninput = () => { if (+$("hMax").value < +$("hMin").value) $("hMin").value = $("hMax").value; applyFilter(); };
   $("resetFilter").onclick = () => { $("hMin").value = 0; $("hMax").value = $("hMax").max; classOn.fill(true); applyFilter(); };
   $("alpha").oninput = e => { $("alphaV").textContent = Math.round(e.target.value * 100) + "%"; records.forEach(paint); };
-  $("sunTime").oninput = e => setSun(parseFloat(e.target.value));
+  $("sunTime").oninput = e => { stopLive(); setSun(parseFloat(e.target.value)); };
+  $("btnNow").onclick = () => live ? stopLive() : goLive();
 
   const zoomStep = f => { stopOrbit(); viewer.camera.zoomIn(viewer.camera.positionCartographic.height * f); };
   $("zIn").onclick = () => zoomStep(0.4);
