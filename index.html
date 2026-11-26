@@ -66,15 +66,25 @@
   .btn.primary { background:var(--grad); border-color:transparent; color:#fff; box-shadow:0 4px 12px rgba(99,102,241,.3); }
   .btn.primary:hover { filter:brightness(1.1); }
   .btn svg.i { width:15px; height:15px; }
+  .btn[aria-pressed=true] { background:var(--grad); border-color:transparent; color:#fff; }
+  .btn[aria-pressed=true] svg.i { animation:spin 2.4s linear infinite; }
   .link { background:none; border:0; color:var(--c1); font-size:11.5px; font-weight:700; cursor:pointer; padding:0; }
 
   /* Sakelar */
   .switch { display:flex; align-items:center; gap:10px; padding:7px 0; cursor:pointer; font-size:13px; font-weight:500; }
-  .switch input { appearance:none; -webkit-appearance:none; width:38px; height:22px; border-radius:999px; background:#d5dde8; position:relative; margin:0 0 0 auto; cursor:pointer; transition:background .2s; flex:none; }
+  .switch input { appearance:none; -webkit-appearance:none; width:38px; height:22px; border-radius:999px; background:#d5dde8; position:relative; margin:0; order:-1; cursor:pointer; transition:background .2s; flex:none; }
+  .switch { justify-content:flex-start; text-align:left; gap:12px; }
   .switch input::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .2s cubic-bezier(.3,1.5,.5,1); }
   .switch input:checked { background:var(--grad); }
   .switch input:checked::after { transform:translateX(16px); }
 
+  .seg2 { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:11px; background:var(--glass2); margin:2px 0 8px; }
+  .seg2 button { border:0; background:transparent; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); transition:.2s; text-align:center; }
+  .sublabel { font-size:11px; font-weight:700; color:var(--muted); margin:10px 0 6px; letter-spacing:.04em; }
+  .seg2.off, .switch:has(#chkTrackpad:not(:checked)) + .sublabel { opacity:.45; }
+  .seg2 button[aria-pressed=true] { background:#fff; color:var(--c2); box-shadow:0 1px 4px rgba(30,58,110,.14); }
+  .seg2.off { opacity:.45; pointer-events:none; }
+  kbd { font:inherit; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:5px; background:#fff; border:1px solid var(--stroke); box-shadow:0 1px 0 rgba(15,23,42,.12); }
   .field { margin:8px 0 4px; }
   .field label { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:8px; font-weight:500; }
   .field output { color:var(--fg); font-weight:700; font-variant-numeric:tabular-nums; }
@@ -109,10 +119,13 @@
   .toplist .rank { width:26px; height:26px; border-radius:9px; display:grid; place-items:center; font-size:12px; font-weight:800; flex:none; color:#0b1220; }
   .toplist .h { margin-left:auto; font-variant-numeric:tabular-nums; font-weight:800; }
 
-  .search { display:flex; align-items:center; gap:8px; padding:4px 4px 4px 12px; border-radius:12px; background:var(--glass2); border:1px solid var(--stroke); }
-  .search svg.i { color:var(--muted); width:16px; height:16px; }
-  .search input { flex:1; min-width:0; padding:8px 0; border:0; background:transparent; outline:none; }
-  .search input::placeholder { color:var(--dim); }
+  .select { position:relative; display:flex; align-items:center; }
+  .select svg.i { position:absolute; left:12px; width:16px; height:16px; color:var(--c2); pointer-events:none; }
+  .select::after { content:""; position:absolute; right:14px; width:7px; height:7px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:translateY(-2px) rotate(45deg); pointer-events:none; }
+  .select select { width:100%; appearance:none; -webkit-appearance:none; font:inherit; font-size:13px; font-weight:600; color:var(--fg);
+                   padding:11px 36px 11px 38px; border-radius:12px; border:1px solid var(--stroke); background:#fff; cursor:pointer; transition:.2s; }
+  .select select:hover { border-color:rgba(99,102,241,.45); }
+  .select select:focus { outline:none; border-color:var(--c2); box-shadow:0 0 0 3px rgba(99,102,241,.18); }
 
   #msg { margin:12px 0 0; padding:10px 12px; border-radius:12px; background:#fffbeb; color:#92400e; display:none; font-size:12.5px; line-height:1.5; border:1px solid #fde68a; }
 
@@ -194,7 +207,9 @@
   table.attr tr + tr { border-top:1px solid var(--stroke); }
   .meter { height:6px; border-radius:999px; background:#edf1f6; overflow:hidden; margin:4px 0 2px; }
   .meter i { display:block; height:100%; background:var(--grad); border-radius:inherit; }
-  .info-foot { padding:14px 20px 18px; display:flex; gap:8px; flex-wrap:wrap; }
+  .info-foot { padding:14px 20px 18px; }
+  .actions-row { display:flex; flex-wrap:nowrap; gap:6px; }
+  .actions-row .btn { flex:1 1 auto; justify-content:center; padding:9px 8px; gap:6px; font-size:12px; white-space:nowrap; min-width:0; }
   .info-foot p { margin:8px 0 0; width:100%; font-size:11px; color:var(--dim); line-height:1.55; }
 
   /* ---------- Status & pemuatan ---------- */
@@ -264,13 +279,14 @@
   <div class="body">
     <!-- Tab Eksplorasi -->
     <div role="tabpanel" id="pane-a" aria-labelledby="tab-a" class="tabpanel">
-      <div class="card" style="padding:6px">
-        <form class="search" id="searchForm" style="border:0;background:transparent">
-          <svg class="i"><use href="#i-search"/></svg>
-          <label for="searchId" class="sr">Nomor identifikasi bangunan</label>
-          <input type="search" id="searchId" placeholder="Cari nomor identifikasi bangunan…" inputmode="numeric">
-          <button class="btn primary" type="submit">Cari</button>
-        </form>
+      <div class="card">
+        <h2><label for="pickBld">Pilih Bangunan</label></h2>
+        <div class="select">
+          <svg class="i"><use href="#i-bld"/></svg>
+          <select id="pickBld">
+            <option value="">— Pilih nomor bangunan —</option>
+          </select>
+        </div>
       </div>
 
       <div class="card">
@@ -282,15 +298,21 @@
           <div style="height:12px"></div>
           <input type="range" id="hMax" min="0" max="100" step="0.5" value="100" aria-label="Batas ketinggian maksimum">
         </div>
+        <div class="field" style="margin-top:14px">
+          <label for="alpha">Opasitas model <output id="alphaV">100%</output></label>
+          <input type="range" id="alpha" min="0.2" max="1" step="0.05" value="1">
+        </div>
       </div>
 
       <div class="card">
         <h2>Pengaturan Tampilan</h2>
         <label class="switch"><input type="checkbox" id="chkBld" checked>Model Bangunan 3D</label>
         <label class="switch"><input type="checkbox" id="chkShadow" checked>Simulasi Bayangan Matahari</label>
-        <div class="field">
-          <label for="alpha">Opasitas model <output id="alphaV">100%</output></label>
-          <input type="range" id="alpha" min="0.2" max="1" step="0.05" value="1">
+        <label class="switch"><input type="checkbox" id="chkTrackpad" checked>Navigasi Kamera 3D</label>
+        <p class="sublabel" id="cmLabel"><i>Camera movement</i></p>
+        <div class="seg2" role="group" aria-labelledby="cmLabel">
+          <button type="button" data-tp="rotate" aria-pressed="true" title="Geser dua jari: kiri–kanan memutar (orbit), atas–bawah memiringkan (tilt)">Orbit &amp; Tilt</button>
+          <button type="button" data-tp="pan" aria-pressed="false" title="Geser dua jari: menggeser peta (pan)">Pan</button>
         </div>
       </div>
     </div>
@@ -337,7 +359,7 @@
   <button class="d" type="button" id="btnOrbit" aria-pressed="false" title="Orbit 360°"><svg class="i"><use href="#i-orbit"/></svg><span>Orbit 360°</span></button>
   <span class="sep"></span>
   <label class="sun" for="sunTime" title="Atur waktu pencahayaan"><svg class="i" id="sunIcon"><use href="#i-sun"/></svg>
-    <input type="range" id="sunTime" min="0" max="23.75" step="0.25" value="10" aria-label="Waktu pencahayaan (WITA)">
+    <input type="range" id="sunTime" min="0" max="1439" step="1" value="600" aria-label="Waktu pencahayaan (WITA)">
   </label>
   <div class="clock" aria-live="off"><b id="clockV">--.--.--</b><span class="tz">WITA</span></div>
   <button class="d now" type="button" id="btnNow" aria-pressed="true" title="Kembali ke waktu saat ini (real time)"><span class="live"></span><span>LIVE</span></button>
@@ -378,9 +400,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const ll = (lat, lon) => `${fmt(Math.abs(lat), 6)}° ${lat < 0 ? "LS" : "LU"}, ${fmt(lon, 6)}° BT`;
 
 let viewer, buildings = null, edges = null, records = [], highlight = null, field = null;
-let hovered = null, homeSphere = null, orbitOff = null;
+let hovered = null, homeSphere = null, orbitOff = null, trackpadOn = true, tpMode = "rotate";
 const LOKASI = { lat: -0.975, lon: 116.70 };   // titik acuan kawasan IKN untuk posisi matahari
-let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null, lastMinute = -1;
+let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null, lastMinute = -1, tweening = false;
 
 /* ---------- Inisialisasi ---------- */
 (async function init() {
@@ -411,6 +433,10 @@ let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null, lastMinute
   scene.globe.shadows = Cesium.ShadowMode.RECEIVE_ONLY;
   scene.postProcessStages.fxaa.enabled = true;
   scene.screenSpaceCameraController.minimumZoomDistance = 15;
+  // Pergerakan kamera lebih halus (inersia lebih panjang)
+  scene.screenSpaceCameraController.inertiaSpin = 0.93;
+  scene.screenSpaceCameraController.inertiaTranslate = 0.93;
+  scene.screenSpaceCameraController.inertiaZoom = 0.86;
   viewer.shadowMap.softShadows = true;
   viewer.shadowMap.size = 4096;
   viewer.shadowMap.darkness = 0.5;
@@ -423,7 +449,7 @@ let sunLight, moonLight, sunElev = 45, live = true, liveTimer = null, lastMinute
   scene.globe.lightingFadeInDistance = 2e9;
 
   bindUI();
-  goLive();                                    // pertama kali dibuka: gunakan waktu nyata (WITA)
+  goLive(false);                               // pertama kali dibuka: gunakan waktu nyata (WITA)
   startClock();                                // jam real time berdetak setiap detik
   bindMap();
   try {
@@ -467,9 +493,9 @@ function startClock() {
     // Mode LIVE: tampilkan jam real time (berdetak setiap detik)
     if (live) $("clockV").textContent = n.hms.map(v => String(v).padStart(2, "0")).join(".");
     // Saat mode "Sekarang" aktif, waktu simulasi ikut bertambah setiap pergantian menit
-    if (live && n.hms[1] !== lastMinute) {
+    if (live && !tweening && n.hms[1] !== lastMinute) {
       lastMinute = n.hms[1];
-      $("sunTime").value = n.hour;
+      $("sunTime").value = Math.round(n.hour * 60);
       setSun(n.hour);
     }
   };
@@ -478,15 +504,30 @@ function startClock() {
   liveTimer = setInterval(tick, 1000);
 }
 
-// Mode waktu nyata: waktu simulasi mengikuti jam sekarang
-function goLive() {
+// Mode waktu nyata: waktu simulasi mengikuti jam sekarang (dengan animasi geser yang halus)
+function goLive(animate = true) {
   live = true;
-  lastMinute = -1;                       // paksa sinkron segera
   $("btnNow").setAttribute("aria-pressed", "true");
   const n = nowWITA();
-  $("sunTime").value = n.hour;
-  setSun(n.hour);
+  lastMinute = n.hms[1];
   $("clockV").textContent = n.hms.map(v => String(v).padStart(2, "0")).join(".");
+  const target = Math.round(n.hour * 60);
+  if (!animate) { $("sunTime").value = target; setSun(n.hour); return; }
+  tweenTime(target, () => setSun(nowWITA().hour));
+}
+
+// Animasi slider waktu dari posisi sekarang ke target (menit)
+function tweenTime(target, done) {
+  const s = $("sunTime"), from = +s.value, t0 = performance.now(), dur = 700;
+  tweening = true;
+  const step = t => {
+    if (!live) { tweening = false; return; }                // dibatalkan jika pengguna menggeser slider
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const v = Math.round(from + (target - from) * e);
+    s.value = v; setSun(v / 60);
+    if (k < 1) requestAnimationFrame(step); else { tweening = false; done && done(); }
+  };
+  requestAnimationFrame(step);
 }
 // Mode atur manual: waktu simulasi tetap, jam real time tetap berjalan
 function stopLive() {
@@ -609,6 +650,12 @@ async function loadBuildings(geojson) {
   }
   homeSphere = Cesium.BoundingSphere.fromPoints(all);
 
+  // Daftar pilihan bangunan, diurutkan berdasarkan nomor identifikasi
+  const order = records.map((r, i) => i).sort((a, b) =>
+    (parseFloat(records[a].id) - parseFloat(records[b].id)) || records[a].id.localeCompare(records[b].id));
+  $("pickBld").innerHTML = `<option value="">— Pilih nomor bangunan —</option>` +
+    order.map(i => `<option value="${i}">${esc(records[i].e.name)}</option>`).join("");
+
   const maxH = Math.ceil(Math.max(...records.map(r => r.h)));
   for (const id of ["hMin", "hMax"]) $(id).max = maxH;
   $("hMin").value = 0; $("hMax").value = maxH;
@@ -726,13 +773,18 @@ function showInfo(r) {
       ["Koordinat titik pusat", `${fmt(Math.abs(r.lat), 6)}° ${r.lat < 0 ? "LS" : "LU"}<br>${fmt(r.lon, 6)}° BT`]
     ])}</table></div>
     <div class="info-foot">
-      <button class="btn primary" id="infoZoom" type="button"><svg class="i"><use href="#i-zoom"/></svg>Perbesar</button>
-      <button class="btn" id="infoCopy" type="button"><svg class="i"><use href="#i-copy"/></svg><span>Salin Koordinat</span></button>
+      <div class="actions-row">
+        <button class="btn primary" id="infoZoom" type="button"><svg class="i"><use href="#i-zoom"/></svg>Perbesar</button>
+        <button class="btn" id="infoOrbit" type="button" aria-pressed="false" title="Orbit 360° mengelilingi bangunan ini"><svg class="i"><use href="#i-orbit"/></svg>Orbit</button>
+        <button class="btn" id="infoCopy" type="button"><svg class="i"><use href="#i-copy"/></svg><span>Salin Koordinat</span></button>
+      </div>
       <p>Ketinggian bangunan diestimasi berdasarkan nilai <i>Normalized Digital Surface Model</i> (nDSM), yang diperoleh dari selisih antara <i>Digital Surface Model</i> (DSM) dan <i>Digital Terrain Model</i> (DTM) hasil pengolahan data <i>point cloud</i>. Sementara itu, jumlah lantai diperkirakan menggunakan asumsi tinggi rata-rata sebesar ${CONFIG.TINGGI_PER_LANTAI} meter per lantai.</p>
     </div>`;
   $("info").hidden = false;
+  $("pickBld").value = String(records.indexOf(r));
   $("infoClose").onclick = closeInfo;
   $("infoZoom").onclick = () => zoomTo(r);
+  $("infoOrbit").onclick = () => orbitTarget === r ? stopOrbit() : startOrbit(r);
   $("infoCopy").onclick = async () => {
     const t = `${r.lat.toFixed(6)}, ${r.lon.toFixed(6)}`;
     try { await navigator.clipboard.writeText(t); $("infoCopy").querySelector("span").textContent = "Tersalin ✓"; }
@@ -745,10 +797,13 @@ function showInfo(r) {
       material: new Cesium.PolylineGlowMaterialProperty({ glowPower: 0.25, color: Cesium.Color.fromCssColorString("#6366f1") }) }
   });
   highlight.rec = r;
+  if (orbitTarget && orbitTarget !== r) stopOrbit();   // pindah bangunan → hentikan orbit sebelumnya
+  setOrbitButtons();
 }
 
 function closeInfo() {
   $("info").hidden = true;
+  $("pickBld").value = "";
   if (highlight && edges) { edges.entities.remove(highlight); highlight = null; }
 }
 
@@ -765,18 +820,46 @@ function zoomTo(r) {
 }
 function focusBuilding(r) { zoomTo(r); showInfo(r); }
 
-function startOrbit() {
-  if (!homeSphere) return;
+// Orbit 360°: tanpa argumen = seluruh area kajian; dengan argumen = mengelilingi satu bangunan
+let orbitTarget = null;
+function setOrbitButtons() {
+  $("btnOrbit").setAttribute("aria-pressed", orbitTarget === "home");
+  const b = $("infoOrbit");
+  if (b) b.setAttribute("aria-pressed", !!highlight && orbitTarget === highlight.rec);
+}
+function startOrbit(r) {
+  stopOrbit();
   const cam = viewer.camera;
-  cam.lookAt(homeSphere.center, new Cesium.HeadingPitchRange(cam.heading, Cesium.Math.toRadians(-30), homeSphere.radius * 3));
-  orbitOff = viewer.scene.preRender.addEventListener(() => cam.rotateRight(0.0025));
-  $("btnOrbit").setAttribute("aria-pressed", "true");
+  const begin = (center, hpr) => {
+    cam.lookAt(center, hpr);
+    orbitOff = viewer.scene.preRender.addEventListener(() => cam.rotateRight(r ? 0.004 : 0.0025));
+    setOrbitButtons();
+  };
+  if (!r) {
+    if (!homeSphere) return;
+    orbitTarget = "home";
+    begin(homeSphere.center, new Cesium.HeadingPitchRange(cam.heading, Cesium.Math.toRadians(-30), homeSphere.radius * 3));
+    return;
+  }
+  // Titik pusat orbit: tengah tapak bangunan pada setengah ketinggiannya
+  const c = Cesium.Cartographic.fromDegrees(r.lon, r.lat, r.h / 2);
+  const center = Cesium.Cartographic.toCartesian(c);
+  const range = Math.max(110, r.h * 3.5);
+  const hpr = new Cesium.HeadingPitchRange(cam.heading, Cesium.Math.toRadians(-28), range);
+  orbitTarget = r;
+  setOrbitButtons();
+  // Terbang mulus ke posisi awal orbit, lalu mulai berputar
+  cam.flyToBoundingSphere(new Cesium.BoundingSphere(center, 1), {
+    offset: hpr, duration: 1.2,
+    complete: () => { if (orbitTarget === r && !orbitOff) begin(center, hpr); }
+  });
 }
 function stopOrbit() {
-  if (!orbitOff) return;
-  orbitOff(); orbitOff = null;
-  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
-  $("btnOrbit").setAttribute("aria-pressed", "false");
+  const had = orbitOff || orbitTarget;
+  if (orbitTarget && !orbitOff) viewer.camera.cancelFlight();   // batalkan penerbangan menuju orbit
+  if (orbitOff) { orbitOff(); orbitOff = null; viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY); }
+  orbitTarget = null;
+  if (had) setOrbitButtons();
 }
 
 /* ---------- Interaksi peta ---------- */
@@ -824,10 +907,87 @@ function bindMap() {
   for (const t of [Cesium.ScreenSpaceEventType.LEFT_DOWN, Cesium.ScreenSpaceEventType.RIGHT_DOWN, Cesium.ScreenSpaceEventType.MIDDLE_DOWN, Cesium.ScreenSpaceEventType.WHEEL])
     h.setInputAction(() => stopOrbit(), t);
 
+  bindTrackpad();
+
   // Kompas mengikuti arah kamera
   const cmp = $("compass").querySelector("svg");
   viewer.scene.postRender.addEventListener(() => {
     cmp.style.transform = `rotate(${-Cesium.Math.toDegrees(viewer.camera.heading)}deg)`;
+  });
+}
+
+/* ---------- Navigasi trackpad ----------
+   - Geser dua jari      : menggeser peta (pan)
+   - Cubit (pinch)       : memperbesar / memperkecil
+   - Shift + geser 2 jari: memutar (heading) dan memiringkan (pitch) kamera
+   Roda mouse biasa tetap berfungsi sebagai zoom bawaan Cesium. */
+function isMouseWheel(e) {
+  if (e.deltaMode !== 0) return true;                                  // mouse (satuan baris)
+  return e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50;   // lompatan besar = roda mouse
+}
+
+function bindTrackpad() {
+  const cam = viewer.camera, ell = viewer.scene.globe.ellipsoid, canvas = viewer.scene.canvas;
+  // Kecepatan gerak (diberi inersia agar halus): putar, miring, geser x/y, zoom
+  const v = { yaw: 0, tilt: 0, px: 0, py: 0, zoom: 0 };
+
+  viewer.container.addEventListener("wheel", e => {
+    if (!trackpadOn) return;
+    const pinch = e.ctrlKey;                                            // cubit trackpad dikirim browser sebagai ctrl + wheel
+    if (!pinch && isMouseWheel(e)) return;                              // biarkan Cesium menangani roda mouse
+    e.preventDefault(); e.stopPropagation();
+    stopOrbit();
+
+    if (pinch) { v.zoom += -e.deltaY * 0.01; return; }
+
+    // Shift membalik mode sementara (Putar ⇄ Geser)
+    const rotate = (tpMode === "rotate") !== e.shiftKey;
+    if (rotate) { v.yaw += -e.deltaX * 0.0022; v.tilt += -e.deltaY * 0.0022; }
+    else        { v.px += e.deltaX * 0.0009;   v.py += -e.deltaY * 0.0009; }
+  }, { capture: true, passive: false });
+
+  // Safari (macOS): cubit = zoom, putar dua jari = memutar kamera
+  let lastScale = 1, lastRot = 0;
+  viewer.container.addEventListener("gesturestart", e => { if (!trackpadOn) return; e.preventDefault(); lastScale = 1; lastRot = 0; });
+  viewer.container.addEventListener("gesturechange", e => {
+    if (!trackpadOn) return;
+    e.preventDefault(); stopOrbit();
+    v.zoom += (e.scale - lastScale) * 1.2;
+    v.yaw  += Cesium.Math.toRadians(e.rotation - lastRot);
+    lastScale = e.scale; lastRot = e.rotation;
+  });
+
+  // Terapkan gerak per frame dengan peredaman → gerakan meluncur halus
+  const DAMP = 0.82, EPS = 1e-5;
+  const pivotAtCenter = () => cam.pickEllipsoid(new Cesium.Cartesian2(canvas.clientWidth / 2, canvas.clientHeight / 2), ell);
+
+  viewer.scene.preRender.addEventListener(() => {
+    const h = Math.max(cam.positionCartographic.height, 20);
+
+    if (Math.abs(v.zoom) > EPS) { cam.zoomIn(v.zoom * h * (1 - DAMP)); }
+
+    if (Math.abs(v.yaw) > EPS || Math.abs(v.tilt) > EPS) {
+      const pivot = pivotAtCenter();
+      if (pivot) {
+        const yaw = v.yaw * (1 - DAMP), tilt = v.tilt * (1 - DAMP);
+        cam.lookAtTransform(Cesium.Transforms.eastNorthUpToFixedFrame(pivot));
+        cam.rotateRight(yaw);
+        cam.rotateUp(tilt);
+        // batasi kemiringan: tidak menembus tanah dan tidak melewati tampak atas
+        if (cam.pitch > -0.12 || cam.pitch < -Cesium.Math.PI_OVER_TWO + 0.02) cam.rotateUp(-tilt);
+        cam.lookAtTransform(Cesium.Matrix4.IDENTITY);
+      }
+    }
+
+    if (Math.abs(v.px) > EPS || Math.abs(v.py) > EPS) {
+      const up = ell.geodeticSurfaceNormal(cam.positionWC, new Cesium.Cartesian3());
+      const right = Cesium.Cartesian3.normalize(cam.rightWC, new Cesium.Cartesian3());
+      const fwd = Cesium.Cartesian3.normalize(Cesium.Cartesian3.cross(up, right, new Cesium.Cartesian3()), new Cesium.Cartesian3());
+      cam.move(right, v.px * h * (1 - DAMP) * 2);
+      cam.move(fwd, v.py * h * (1 - DAMP) * 2);
+    }
+
+    for (const k in v) v[k] = Math.abs(v[k]) > EPS ? v[k] * DAMP : 0;
   });
 }
 
@@ -860,12 +1020,43 @@ function bindUI() {
   $("hMax").oninput = () => { if (+$("hMax").value < +$("hMin").value) $("hMin").value = $("hMax").value; applyFilter(); };
   $("resetFilter").onclick = () => { $("hMin").value = 0; $("hMax").value = $("hMax").max; classOn.fill(true); applyFilter(); };
   $("alpha").oninput = e => { $("alphaV").textContent = Math.round(e.target.value * 100) + "%"; records.forEach(paint); };
-  $("sunTime").oninput = e => { stopLive(); setSun(parseFloat(e.target.value)); };
+  $("sunTime").oninput = e => { stopLive(); setSun(+e.target.value / 60); };
   $("btnNow").onclick = () => live ? stopLive() : goLive();
 
-  const zoomStep = f => { stopOrbit(); viewer.camera.zoomIn(viewer.camera.positionCartographic.height * f); };
-  $("zIn").onclick = () => zoomStep(0.4);
-  $("zOut").onclick = () => zoomStep(-0.6);
+  // Geser waktu dengan scroll mouse / dua jari trackpad di atas slider (per menit, halus)
+  let wheelAcc = 0;
+  $("sunTime").closest(".sun").addEventListener("wheel", e => {
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : -e.deltaY;
+    wheelAcc += d * (e.deltaMode === 1 ? 15 : 0.5);      // mode baris (mouse) vs piksel (trackpad)
+    const steps = Math.trunc(wheelAcc);
+    if (!steps) return;
+    wheelAcc -= steps;
+    stopLive();
+    const s = $("sunTime");
+    s.value = (+s.value + steps + 1440) % 1440;
+    setSun(+s.value / 60);
+  }, { passive: false });
+
+  // Zoom tombol dengan animasi halus
+  const zoomStep = f => {
+    stopOrbit();
+    const cam = viewer.camera, dist = cam.positionCartographic.height * f;
+    const dest = Cesium.Cartesian3.add(cam.positionWC, Cesium.Cartesian3.multiplyByScalar(cam.directionWC, dist, new Cesium.Cartesian3()), new Cesium.Cartesian3());
+    cam.flyTo({ destination: dest, orientation: { heading: cam.heading, pitch: cam.pitch, roll: cam.roll }, duration: 0.45, easingFunction: Cesium.EasingFunction.QUADRATIC_OUT });
+  };
+  $("zIn").onclick = () => zoomStep(0.45);
+  $("zOut").onclick = () => zoomStep(-0.8);
+  // Mode trackpad: Rotasi kamera / Pergeseran peta
+  const setTpMode = m => {
+    tpMode = m;
+    document.querySelectorAll("[data-tp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tp === m));
+  };
+  document.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => setTpMode(b.dataset.tp));
+  $("chkTrackpad").onchange = e => {
+    trackpadOn = e.target.checked;
+    document.querySelector(".seg2").classList.toggle("off", !trackpadOn);
+  };
   $("compass").onclick = () => {
     stopOrbit();
     const c = viewer.camera;
@@ -876,14 +1067,11 @@ function bindUI() {
     stopOrbit();
     if (homeSphere) viewer.camera.flyToBoundingSphere(homeSphere, { offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-90), homeSphere.radius * 3) });
   };
-  $("btnOrbit").onclick = () => orbitOff ? stopOrbit() : startOrbit();
+  $("btnOrbit").onclick = () => orbitTarget === "home" ? stopOrbit() : startOrbit();
 
-  $("searchForm").onsubmit = e => {
-    e.preventDefault();
-    const q = $("searchId").value.trim();
-    if (!q) return;
-    const r = records.find(r => r.id === q) || records.find(r => r.e.name.toLowerCase().includes(q.toLowerCase()));
-    if (r) { msg(""); focusBuilding(r); } else msg(`Bangunan dengan nomor identifikasi "${q}" tidak ditemukan.`);
+  $("pickBld").onchange = e => {
+    const r = records[+e.target.value];
+    if (e.target.value !== "" && r) focusBuilding(r);
   };
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeInfo(); });
 }
